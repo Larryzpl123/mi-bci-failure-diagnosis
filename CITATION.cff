@@ -4,7 +4,7 @@ type: software
 title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure"
 authors:
   - family-names: "Zhong"
-    given-names: "Peilin (Larry)"
+    given-names: "Peilin"
     orcid: "https://orcid.org/0009-0006-5542-8057"
     affiliation: "Shady Side Academy, Pittsburgh, PA, USA"
 version: "1.0.0"
