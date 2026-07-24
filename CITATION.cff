@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure"
+authors:
+  - family-names: "Zhong"
+    given-names: "Peilin (Larry)"
+    orcid: "https://orcid.org/0009-0006-5542-8057"
+    affiliation: "Shady Side Academy, Pittsburgh, PA, USA"
+version: "1.0.0"
+date-released: 2026-07-24
+license: MIT
+repository-code: "https://github.com/Larryzpl123/mi-bci-failure-diagnosis"
+abstract: "Code and derived results for a two-step diagnostic framework that separates methodological from neural decoding failure in motor-imagery brain-computer interfaces, evaluated on BCI Competition IV Dataset 2a. Step one is a classifier-free Riemannian separability index; step two is a paired permutation test on the gain of filter-bank CSP over a CSP+LDA baseline. The repository contains the full analysis pipeline, per-subject result tables, and figure-generation scripts."
+keywords:
+  - "eeg"
+  - "brain-computer interface"
+  - "motor imagery"
+  - "Riemannian geometry"
+  - "CSP"
+  - "reproducibility"

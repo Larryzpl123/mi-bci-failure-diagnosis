@@ -1,9 +1,23 @@
+# The EXACT versions that produced every number in results/ and every figure
+# in figures/.
+#
+#   Python 3.11.15  |  macOS 15.7.7 (arm64)
+#
+# These are hard pins, not floors, and that is deliberate. A ">=" floor is a
+# LOWER bound: it permits every future version. Someone installing from a floor
+# file in 2028 could get numpy 3.x, get different numbers, and the file would
+# still tell them the environment was correct. A file that reports "fine" while
+# the results have changed is the failure this project exists to detect.
+#
+# Install from this file to reproduce the archived numbers. If you install from
+# it and get something different, that is a finding, not a nuisance.
+
 numpy==2.4.4
 pandas==3.0.2
 scipy==1.17.1
-matplotlib==3.10.9
+matplotlib==3.10.9    # figure appearance only, never a reported value
 mne==1.12.1
-moabb==1.5.0
+moabb==1.5.0          # dataset download and caching
 pyriemann==0.11
 scikit-learn==1.8.0
-tqdm==4.67.3
+tqdm==4.67.3          # progress bar for the 1000-permutation runs
