@@ -1,5 +1,7 @@
 # Diagnosing motor-imagery BCI failure
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21537476.svg)](https://doi.org/10.5281/zenodo.21537476)
+
 Code and derived results for a study that asks whether a user's failure to
 control a motor-imagery brain-computer interface is a **methodological** failure
 (the information is in the signal but the decoder misses it) or a **neural**
@@ -116,8 +118,17 @@ Exact versions are pinned in `requirements.txt`.
 
 ## Citation
 
-Manuscript in preparation; this section will carry the DOI once the preprint is
-posted. Until then, cite this repository by URL and commit hash.
+If you use this code, please cite the archived software. The DOI below is the
+**concept DOI**, which always resolves to the latest version:
+
+> Zhong, P. (2026). *Diagnosing Motor-Imagery BCI Failure: Separating
+> Methodological from Neural Decoding Failure* [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.21537476
+
+This specific release (v1.0.0) also has its own version DOI,
+[10.5281/zenodo.21537477](https://doi.org/10.5281/zenodo.21537477). The
+accompanying manuscript is in preparation; its citation will be added here once
+the preprint is posted.
 
 The dataset itself should be cited as:
 

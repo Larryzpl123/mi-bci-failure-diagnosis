@@ -11,6 +11,7 @@ version: "1.0.0"
 date-released: 2026-07-24
 license: MIT
 repository-code: "https://github.com/Larryzpl123/mi-bci-failure-diagnosis"
+doi: 10.5281/zenodo.21537476
 abstract: "Code and derived results for a two-step diagnostic framework that separates methodological from neural decoding failure in motor-imagery brain-computer interfaces, evaluated on BCI Competition IV Dataset 2a. Step one is a classifier-free Riemannian separability index; step two is a paired permutation test on the gain of filter-bank CSP over a CSP+LDA baseline. The repository contains the full analysis pipeline, per-subject result tables, and figure-generation scripts."
 keywords:
   - "eeg"
