@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure"
+title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure (analysis code and derived results)"
 authors:
   - family-names: "Zhong"
     given-names: "Peilin"
