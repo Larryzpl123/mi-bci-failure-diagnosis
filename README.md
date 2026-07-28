@@ -118,17 +118,18 @@ Exact versions are pinned in `requirements.txt`.
 
 ## Citation
 
-If you use this code, please cite the archived software. The DOI below is the
-**concept DOI**, which always resolves to the latest version:
+If you use this code or the results in it, please cite the preprint:
 
 > Zhong, P. (2026). *Diagnosing Motor-Imagery BCI Failure: Separating
-> Methodological from Neural Decoding Failure* [Computer software]. Zenodo.
-> https://doi.org/10.5281/zenodo.21537476
+> Methodological from Neural Decoding Failure*. Zenodo.
+> https://doi.org/10.5281/zenodo.21538627
 
-This specific release (v1.0.0) also has its own version DOI,
-[10.5281/zenodo.21537477](https://doi.org/10.5281/zenodo.21537477). The
-accompanying manuscript is in preparation; its citation will be added here once
-the preprint is posted.
+That DOI is the preprint **concept DOI**, which always resolves to the latest
+version (currently v2.0.0, https://doi.org/10.5281/zenodo.21552000).
+
+To cite the archived software specifically, use its concept DOI
+https://doi.org/10.5281/zenodo.21537476 (the v1.0.0 release has the version DOI
+https://doi.org/10.5281/zenodo.21537477).
 
 The dataset itself should be cited as:
 

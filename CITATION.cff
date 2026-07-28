@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software or the results in it, please cite the preprint."
 type: software
 title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure (analysis code and derived results)"
 authors:
@@ -21,3 +21,14 @@ keywords:
   - "Riemannian geometry"
   - "CSP"
   - "reproducibility"
+preferred-citation:
+  type: article
+  title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure"
+  authors:
+    - family-names: "Zhong"
+      given-names: "Peilin"
+      orcid: "https://orcid.org/0009-0006-5542-8057"
+      affiliation: "Shady Side Academy, Pittsburgh, PA, USA"
+  year: 2026
+  doi: 10.5281/zenodo.21538627
+  url: "https://doi.org/10.5281/zenodo.21538627"
