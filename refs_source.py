@@ -51,6 +51,14 @@ NO_DOI_REASON = {
         "submitted manuscript. Either cite Tangermann et al. 2012 for the dataset "
         "instead, or keep it as a URL-only entry. DO NOT INVENT A DOI."
     ),
+    "faller2015desc": (
+        "Dataset description PDF hosted by the recording lab and mirrored by BNCI "
+        "Horizon 2020. No DOI was ever minted for it. It is cited because it is the only "
+        "READABLE source for the BNCI2015-001 consent statement: the IEEE paper is "
+        "paywalled and its Zenodo OA copy was taken down in 2019. Cite it as a URL-only "
+        "entry. DO NOT INVENT A DOI and do not attribute the sentence to faller2012 "
+        "without first reading that paper."
+    ),
     "muellerputz2008": (
         "Int. J. Bioelectromagnetism minted no DOIs. Not in Crossref, 0 hits in PubMed. "
         "The paper is real but the volume/page details could not be confirmed against any "
@@ -360,7 +368,10 @@ dict(key="barbaste2026", authors=[("Barbaste","P."),("Oullier","O."),("Vasques",
      container="arXiv:2607.22778", volume=None, pages=None,
      doi="10.48550/arXiv.2607.22778", kind="preprint", old=None, tier="E",
      note="Posted 2026-07-24 (v1), updated 2026-07-28; DOI resolved against DataCite "
-          "2026-08-01, all fields matching. 216,714 MOABB pipelines over Cho2017 (52), "
+          "2026-08-01, all fields matching. 216,714 raw EVALUATION ROWS -- NOT "
+          "pipeline configurations; verified verbatim against the arXiv abstract "
+          "2026-08-02, they aggregate to 44,928 / 109,000 / 4,192 subject-level "
+          "observations -- over Cho2017 (52), "
           "PhysionetMI (109) and Zhou2016 (4). THE closest paper to our framing and it "
           "must be cited: 42 distinct winning pipelines across 52 subjects, 93 across "
           "109, and 'no single end-to-end pipeline can be considered universally "
@@ -456,6 +467,42 @@ dict(key="jayaram2018", authors=[("Jayaram","V."),("Barachant","A.")], year=2018
      container="J. Neural Eng.", volume="15", pages="066011",
      doi="10.1088/1741-2552/aadea0", kind="article", old=None, tier="E",
      note="We load BNCI2014_001 through MOABB. Data-provenance citation."),
+
+dict(key="faller2015desc", authors=[("Faller","J."),("Vidaurre","C."),
+     ("Solis-Escalante","T."),("Neuper","C."),("Scherer","R.")], year=2015,
+     title="Autocalibration and recurrent adaptation: towards a plug and play online "
+           "ERD-BCI (data set description)",
+     # The URL rides in the container because format_entry() only appends a DOI, and a
+     # URL-only source that prints no URL is unfindable -- which defeats citing it.
+     container="Institute for Knowledge Discovery, Graz University of Technology. "
+               "https://lampx.tugraz.at/~bci/database/001-2015/description.pdf",
+     volume=None, pages=None,
+     doi=None, kind="techreport", old=None, tier="E",
+     note="THE CONSENT CITATION FOR BNCI2015-001. 'All participants gave written, "
+          "informed consent' appears in THIS document (Section 3.4), not in a source we "
+          "can read: the IEEE paper (faller2012) is paywalled, and its only OA copy on "
+          "Zenodo was taken down in 2019. Title, five-author list, date 2015-01-22 and "
+          "issuing institute verified against the PDF itself 2026-08-02. "
+          "https://lampx.tugraz.at/~bci/database/001-2015/description.pdf "
+          "NO DOI EXISTS -- it is a dataset description hosted by the recording lab."),
+
+dict(key="brunner2011", authors=[("Brunner","C."),("Billinger","M."),("Vidaurre","C."),
+     ("Neuper","C.")], year=2011,
+     title="A comparison of univariate, vector, bilinear autoregressive, and band power "
+           "features for brain-computer interfaces",
+     container="Med. Biol. Eng. Comput.", volume="49", pages="1337-1346",
+     doi="10.1007/s11517-011-0828-x", kind="article", old=None, tier="E",
+     note="THE ETHICS CITATION FOR DATASET 2a, found 2026-08-02. Neither the Brunner et "
+          "al. (2008) description PDF nor the Data Set 2a section of Tangermann et al. "
+          "(2012) says anything about consent or ethics -- the consent/IRB sentence in "
+          "Tangermann belongs to Data Set 4 (Harborview ECoG) and must NOT be transferred. "
+          "This paper, same first author, same lab (Laboratory of BCIs, Institute for "
+          "Knowledge Discovery, TU Graz), uses the SAME recordings ('data set 2a from the "
+          "BCI Competition IV ... nine users over two sessions each') and states: 'The "
+          "data was recorded with prior consent of all participants, and the study "
+          "conformed to guidelines established by the local ethics commission.' Verified "
+          "against PubMed/PMC 2026-08-02 (PMID 21947797, PMC3208819). CAVEAT: it says "
+          "'prior consent', not 'written'; and it names no specific ethics body."),
 
 dict(key="brunner2008", authors=[("Brunner","C."),("Leeb","R."),("Muller-Putz","G.R."),
      ("Schlogl","A."),("Pfurtscheller","G.")], year=2008,

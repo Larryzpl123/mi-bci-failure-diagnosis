@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or the results in it, please cite the preprint."
 type: software
-title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure (analysis code and derived results)"
+title: "Diagnosing Motor-Imagery BCI Failure: A Three-Step Diagnostic Framework (analysis code and derived results)"
 authors:
   - family-names: "Zhong"
     given-names: "Peilin"
@@ -23,7 +23,7 @@ keywords:
   - "reproducibility"
 preferred-citation:
   type: article
-  title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure"
+  title: "Diagnosing Motor-Imagery BCI Failure: A Three-Step Diagnostic Framework"
   authors:
     - family-names: "Zhong"
       given-names: "Peilin"
