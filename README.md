@@ -2,60 +2,118 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21537476.svg)](https://doi.org/10.5281/zenodo.21537476)
 
-Code and derived results for a study that asks whether a user's failure to
-control a motor-imagery brain-computer interface is a **methodological** failure
-(the information is in the signal but the decoder misses it) or a **neural**
-failure (the recording carries too little discriminable structure for usable
-control, and stronger decoders do not recover more).
+Code and derived results for a study that asks what kind of failure it is when a
+user cannot control a motor-imagery brain-computer interface. Three answers are
+possible and the study separates them:
 
-Dataset: **BCI Competition IV Dataset 2a**, with nine subjects, four
-motor-imagery classes, 22 EEG channels at 250 Hz, two sessions recorded on different days.
-The raw data is not redistributed here; the download script fetches it.
+- **methodological** failure: the information is in the signal and a stronger
+  decoder recovers it;
+- **transfer** failure: the information is in the signal, a decoder learns it
+  within a session, and it does not survive to another recording day;
+- **neural** failure: no decoder tried here recovers usable control from that
+  recording.
 
-## The two-step framework
+The third category is defined, not established by a null result. A failure label
+describes a recording and a pipeline. It is never a claim about the person.
 
-1. **Classifier-free screen.** A separability index computed from the Riemannian
-   geometry of per-trial covariance matrices: the ratio of between-class
-   geodesic distance to within-class scatter. No classifier is trained. Across
-   the nine subjects it correlates with CSP+LDA decoding performance at
-   *r*(7) = .89, and that correlation is stable across four covariance
-   estimators and across three preprocessing variants.
-2. **Recoverability test.** For subjects the screen flags as low-separability,
-   a paired permutation test asks whether switching to filter-bank CSP produces
-   a per-subject gain larger than chance.
+## Datasets
 
-The screen alone cannot separate failure types, because the three worst
-subjects cluster together. That is why the second step exists.
+The raw EEG is not redistributed here. `fetch_datasets.py` and `Download.py`
+fetch it through MOABB.
+
+| key | cohort | subjects | classes | channels | rate | trials per class per session |
+|---|---|---|---|---|---|---|
+| `bnci2014_001` | BCI Competition IV 2a | 9 | 4 | 22 | 250 Hz | 72 |
+| `bnci2015_001` | BNCI2015-001 | 12 | 2 | 13 | 512 Hz | 100 |
+| `lee2019_mi` | Lee2019 (OpenBMI) | 54 | 2 | 62 | 1000 Hz | 50 |
+
+In every cohort the analysis trains on one session and tests on a second,
+separately recorded one. Training is always on the earlier session, and **no analysis hyperparameter differs
+between cohorts**: the time window, the filter bands, the CSP and FBCSP settings,
+the covariance estimator and the permutation count all live in `bci_pipeline.py`
+and are read from there by every dataset. `bci_datasets.py` holds only recording
+facts and presentation choices.
+
+## The three-step framework
+
+1. **Classifier-free screen.** classDis, computed from the Riemannian geometry of
+   per-trial covariance matrices: the ratio of between-class geodesic distance to
+   within-class scatter, on the training session only. No classifier is trained.
+   Pooled across the three cohorts (75 subjects) it correlates with cross-session
+   decoding at *r* = .66, 95% CI [.50, .77]; per cohort, .89 (n = 9), .79 (n = 12)
+   and .58 (n = 54).
+2. **Transfer gate.** Within-session 5-fold CV on the training session, compared
+   against the cross-session score. A subject that decodes within a session and
+   is at chance across one is a transfer failure, and calling it neural would be
+   wrong. The gate is `cv_kappa > 0.20 and cross_kappa < 0.10`.
+3. **Recoverability test.** For gate-passing subjects only, filter-bank CSP and
+   Riemannian MDM are run against the baseline, and a paired permutation test
+   asks whether the gain is larger than chance. Significance is against the
+   candidate-set Bonferroni threshold, .05 divided by the number of gate-passing
+   subjects in that cohort.
+
+The screen alone cannot tell the categories apart. Where subjects fail, they tend
+to cluster on the index, and the index cannot say why. That is why steps 2 and 3
+exist, and the clustering is the argument rather than a defect to be tuned away.
 
 ## An honest caveat, up front
 
-The two steps are **not equally robust**. The separability index barely moves
-under changes of reference, covariance estimator or artifact handling. The
-recoverability test inherits CSP's sensitivity to those same choices, and one
-subject changes category when eye artifacts are removed. Any claim about
+The three steps are **not equally robust**. classDis barely moves under changes
+of reference, covariance estimator or artifact handling; it is close to
+affine-invariant, and the robustness scripts below measure how close. The
+recoverability test runs through CSP, which is not affine-invariant, so it
+partly measures how the signal was prepared. One 2a subject changes category
+when eye artifacts are removed, and one 2a subject that is significant under the
+default CSP regularization is not significant under Ledoit-Wolf. Any claim about
 "rescuing" a user has to state exactly how the signal was prepared. The
-robustness scripts below exist to make that dependence visible rather than to
-hide it.
+robustness scripts exist to make that dependence visible rather than to hide it.
+
+classDis has a second, sharper limitation, and one subject in `bnci2015_001`
+shows it: it measures distance between class means, while CSP optimises a
+variance ratio along spatial filters. Usually the two agree. That subject has the
+lowest within-class scatter in its cohort and an unremarkable index, yet decodes
+at kappa .86 within session and .05 across one.
 
 ## Running it
 
 ```bash
 conda create -n bci python=3.11 && conda activate bci
 pip install -r requirements.txt
-python Download.py            # fetches Dataset 2a via moabb (~500 MB, cached)
+python fetch_datasets.py --dataset lee2019_mi --plan    # size and file plan first
+python Download.py                                      # 2a via moabb (~500 MB, cached)
 ```
 
-Then, in order. Each script writes a CSV that later scripts and the figures
-read, so computation happens once and plots redraw in seconds:
+**Verify before you trust.** `verify_refactor.py` re-runs 2a through the shared
+pipeline and compares against the archived CSVs at full float precision. If it
+does not pass, nothing the driver prints about any other dataset means anything.
+`run_phase.py --probe` is the second gate: it loads a subject and checks the
+registry's claims about sessions, classes, channels, sampling rate and trial
+counts against the actual recording.
 
-| Script | What it does |
+```bash
+python verify_refactor.py
+python run_phase.py --probe   --dataset bnci2015_001 --subjects 1
+python run_phase.py --phase 1 --dataset bnci2015_001    # then 2, 3, 3b, 3g, 3h
+```
+
+Each phase writes a CSV that later phases and the figures read, so computation
+happens once and plots redraw in seconds.
+
+| Phase | What it does |
 |---|---|
-| `phase1_baseline.py` | CSP+LDA baseline, train on session T, test on session E |
-| `phase2_separability.py` | classifier-free Riemannian separability index |
-| `phase3_stronger_methods.py` | FBCSP and Riemannian MDM against the baseline |
-| `phase3b_permutation.py` | paired permutation test on Δκ (1000 permutations) |
+| `1` | CSP+LDA baseline, train on session one, test on session two |
+| `2` | classDis, the classifier-free separability index |
+| `3` | FBCSP and Riemannian MDM against the baseline |
+| `3b` | paired permutation test on Δκ, FBCSP vs CSP (1000 permutations) |
+| `3g` | within-session CV vs cross-session evaluation (the transfer gate) |
+| `3h` | permutation test on MDM |
 
-Robustness. Each varies one thing and re-runs the permutation test:
+The four original 2a scripts are kept unchanged and still produce the submitted
+2a numbers directly: `phase1_baseline.py`, `phase2_separability.py`,
+`phase3_stronger_methods.py`, `phase3b_permutation.py`.
+
+Robustness. Each varies one thing and re-runs the test. These are 2a only, which
+is a stated scope choice rather than an omission:
 
 | Script | Axis varied |
 |---|---|
@@ -67,27 +125,42 @@ Robustness. Each varies one thing and re-runs the permutation test:
 | `phase3f_regularization.py` | CSP regularization (`reg=None` vs `ledoit_wolf`) |
 | `phase3g_within_session.py` | within-session CV vs cross-session evaluation |
 
-Probes (cheap diagnostics, not part of the main result):
+Probes and checks (cheap diagnostics, not part of the main result):
 `probe_rank.py` (rank loss and conditioning under average reference),
 `probe_separability_invariance.py`, `probe_eog_reference.py`,
-`count_artifacts_mat.py` (artifact counts, validated against Naeem et al. 2006).
+`count_artifacts_mat.py` (artifact counts, validated against Naeem et al. 2006),
+`verify_separability_formula.py` (proves the formula as written equals the code),
+`compare_classdis.py` (the pairwise and multiclass-centroid forms side by side),
+`low_performer_rules.py` (applies every candidate selection criterion to every
+cohort and prints what each one selects).
 
-Figures: `plot_figure1_framework.py` … `plot_figure4_nulls.py`, plus the
-earlier `plot_phase*.py`. Every figure reads its numbers from the CSVs at draw
-time, so a figure cannot silently disagree with the analysis.
+Figures: `elsevier_figs.py` draws the manuscript figures at the printed width the
+journal specifies and refuses to write a PDF that came out any other size;
+`plot_dataset.py` and `plot_cross_dataset.py` draw the per-cohort and pooled
+versions for any registered dataset; `plot_phase*.py` are the earlier per-phase
+diagnostics. Every figure reads its numbers from the CSVs at draw time, so a
+figure cannot silently disagree with the analysis. The framework schematic is
+supplied as a rendered file only (`figures/figure1_framework_jnm.pdf`); it
+contains no data and its drawing script depends on a module kept private.
 
 ## Layout
 
 ```
 .
 ├── *.py                  analysis, robustness, probe and plotting scripts
-├── results/              every derived CSV (per-subject results, robustness
-│                         tables, probe output). Source of every number
-│                         reported in the manuscript
+├── results/              every derived CSV. Source of every number reported in
+│   │                     the manuscript. 2a sits at the top level for
+│   │                     historical reasons; every other cohort has a folder
+│   ├── bnci2015_001/
+│   └── lee2019_mi/
 ├── permutation_nulls/    saved null distributions, one .npy per subject per
-│                         setting. These take hours to regenerate, so they are
-│                         archived rather than recomputed
+│   │                     setting. These take hours to regenerate, so they are
+│   ├── bnci2015_001/     archived rather than recomputed
+│   └── lee2019_mi/
 └── figures/              PNG, PDF and TIFF output
+    ├── elsevier/         the manuscript figures at their printed widths
+    ├── bnci2015_001/
+    └── lee2019_mi/
 ```
 
 Scripts are run from the repository root and read and write those folders by
@@ -99,22 +172,33 @@ private working notes.
 ## Reproducing a number
 
 Every value reported in the manuscript is derived from the CSVs in `results/`.
-To re-check one, load the relevant file directly. For example, the per-subject
-permutation results:
+To re-check one, load the relevant file directly:
 
 ```python
 import pandas as pd
-print(pd.read_csv("results/phase3b_permutation.csv"))
+print(pd.read_csv("results/phase3b_permutation.csv"))                # 2a
+print(pd.read_csv("results/lee2019_mi/phase3g_within_session.csv"))  # any other cohort
 ```
 
-Cohen's κ is exact for this dataset because the four classes are perfectly
-balanced (72 trials each), so κ = (accuracy − .25) / .75, and a difference of
-Δκ corresponds to Δκ × .75 × 288 additional correct trials.
+Cohen's κ is exact for these datasets because the classes are perfectly balanced
+in every one of them, so κ = (accuracy − *c*) / (1 − *c*) with *c* the chance
+level: .25 for the four-class cohort, .5 for the two two-class cohorts. A
+difference of Δκ therefore corresponds to Δκ × (1 − *c*) × *N* additional correct
+trials, with *N* the number of test trials: 288 for 2a, 200 for BNCI2015-001,
+100 for Lee2019.
+
+Permutation p-values are computed as (count + 1) / (permutations + 1), so with
+1000 permutations the smallest attainable value is .000999. That floor matters:
+a Bonferroni correction over all 54 subjects of the largest cohort would demand
+.000926, which no test at this permutation count can reach. The correction used
+is over the gate-passing candidate set, and the manuscript says so.
 
 ## Software
 
-Python 3.11, MNE 1.12.1, pyriemann 0.11, scikit-learn 1.8.0, moabb.
-Exact versions are pinned in `requirements.txt`.
+Python 3.11, MNE 1.12.1, pyriemann 0.11, scikit-learn 1.8.0, moabb 1.5.0.
+Exact versions are hard-pinned in `requirements.txt`, deliberately: a `>=` floor
+would let a future install produce different numbers while still reporting that
+the environment was correct.
 
 ## Citation
 
@@ -125,13 +209,11 @@ If you use this code or the results in it, please cite the preprint:
 > https://doi.org/10.5281/zenodo.21538627
 
 That DOI is the preprint **concept DOI**, which always resolves to the latest
-version (currently v2.0.0, https://doi.org/10.5281/zenodo.21552000).
+version. To cite the archived software, use its concept DOI
+https://doi.org/10.5281/zenodo.21537476; the Zenodo record for each release
+carries its own version DOI if you need to pin one.
 
-To cite the archived software specifically, use its concept DOI
-https://doi.org/10.5281/zenodo.21537476 (the v1.0.0 release has the version DOI
-https://doi.org/10.5281/zenodo.21537477).
-
-The dataset itself should be cited as:
+The datasets should be cited as:
 
 > C. Brunner, R. Leeb, G. R. Müller-Putz, A. Schlögl, and G. Pfurtscheller,
 > "BCI Competition 2008 – Graz data set A," Institute for Knowledge Discovery,
@@ -139,6 +221,16 @@ The dataset itself should be cited as:
 >
 > M. Tangermann et al., "Review of the BCI Competition IV,"
 > *Frontiers in Neuroscience*, 6:55, 2012. doi:10.3389/fnins.2012.00055
+>
+> J. Faller, C. Vidaurre, T. Solis-Escalante, C. Neuper, and R. Scherer,
+> "Autocalibration and recurrent adaptation: towards a plug and play online ERD-BCI,"
+> *IEEE Transactions on Neural Systems and Rehabilitation Engineering*, 20:313-319,
+> 2012. doi:10.1109/TNSRE.2012.2189584
+>
+> M.-H. Lee, O.-Y. Kwon, Y.-J. Kim, H.-K. Kim, Y.-E. Lee, J. Williamson,
+> S. Fazli, and S.-W. Lee, "EEG dataset and OpenBMI toolbox for three BCI
+> paradigms: an investigation into BCI illiteracy," *GigaScience*, 8:giz002,
+> 2019. doi:10.1093/gigascience/giz002
 
 ## Licence
 

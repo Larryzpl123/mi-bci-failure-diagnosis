@@ -7,12 +7,12 @@ authors:
     given-names: "Peilin"
     orcid: "https://orcid.org/0009-0006-5542-8057"
     affiliation: "Shady Side Academy, Pittsburgh, PA, USA"
-version: "1.0.0"
-date-released: 2026-07-24
+version: "2.0.0"
+date-released: 2026-08-02
 license: MIT
 repository-code: "https://github.com/Larryzpl123/mi-bci-failure-diagnosis"
 doi: 10.5281/zenodo.21537476
-abstract: "Code and derived results for a two-step diagnostic framework that separates methodological from neural decoding failure in motor-imagery brain-computer interfaces, evaluated on BCI Competition IV Dataset 2a. Step one is a classifier-free Riemannian separability index; step two is a paired permutation test on the gain of filter-bank CSP over a CSP+LDA baseline. The repository contains the full analysis pipeline, per-subject result tables, and figure-generation scripts."
+abstract: "Code and derived results for a three-step diagnostic framework that separates methodological, transfer and neural decoding failure in motor-imagery brain-computer interfaces, evaluated on three public cohorts: BCI Competition IV Dataset 2a, BNCI2015-001 and Lee2019. Step one is a classifier-free Riemannian separability index computed on the training session; step two compares within-session against cross-session decoding, so that a failure to transfer is not mistaken for an absence of signal; step three is a paired permutation test on the gain of filter-bank CSP and of Riemannian MDM over a CSP+LDA baseline. No analysis hyperparameter differs between cohorts. The repository contains the full analysis pipeline, per-subject result tables, and figure-generation scripts."
 keywords:
   - "computational neuroscience"
   - "eeg"
