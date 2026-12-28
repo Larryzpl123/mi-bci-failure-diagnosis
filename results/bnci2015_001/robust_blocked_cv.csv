@@ -1,0 +1,2 @@
+subject,train_strat_csp,train_strat_mdm,train_blocked_csp,train_blocked_csp_sd,train_blocked_mdm,train_blocked_mdm_sd,test_strat_csp,test_strat_mdm,test_blocked_csp,test_blocked_csp_sd,test_blocked_mdm,test_blocked_mdm_sd
+11,0.86,0.7100000000000001,0.8100000000000002,0.16852299546352717,0.75,0.16733200530681513,0.22000000000000003,0.18999999999999997,0.27,0.0748331477354788,0.29,0.1356465996625054

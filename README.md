@@ -3,17 +3,19 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21537476.svg)](https://doi.org/10.5281/zenodo.21537476)
 
 Code and derived results for a study that asks what kind of failure it is when a
-user cannot control a motor-imagery brain-computer interface. Three answers are
+user cannot control a motor-imagery brain-computer interface. Four answers are
 possible and the study separates them:
 
 - **methodological** failure: the information is in the signal and a stronger
   decoder recovers it;
 - **transfer** failure: the information is in the signal, a decoder learns it
   within a session, and it does not survive to another recording day;
+- **test session not decodable**: the subject fails across sessions, and the test
+  session cannot be decoded on its own by the baseline either;
 - **neural** failure: no decoder tried here recovers usable control from that
   recording.
 
-The third category is defined, not established by a null result. A failure label
+The last category is defined, not established by a null result. A failure label
 describes a recording and a pipeline. It is never a claim about the person.
 
 ## Datasets
@@ -34,31 +36,37 @@ the covariance estimator and the permutation count all live in `bci_pipeline.py`
 and are read from there by every dataset. `bci_datasets.py` holds only recording
 facts and presentation choices.
 
-## The three-step framework
+## The four-step framework
 
 1. **Classifier-free screen.** classDis, computed from the Riemannian geometry of
    per-trial covariance matrices: the ratio of between-class geodesic distance to
    within-class scatter, on the training session only. No classifier is trained.
    Pooled across the three cohorts (75 subjects) it correlates with cross-session
-   decoding at *r* = .66, 95% CI [.50, .77]; per cohort, .89 (n = 9), .79 (n = 12)
-   and .58 (n = 54).
+   decoding at *r* = 0.66, 95% CI [0.50, 0.77]; per cohort, 0.89 (n = 9), 0.79 (n = 12)
+   and 0.58 (n = 54).
 2. **Transfer gate.** Within-session 5-fold CV on the training session, compared
-   against the cross-session score. A subject that decodes within a session and
-   is at chance across one is a transfer failure, and calling it neural would be
-   wrong. The gate is `cv_kappa > 0.20 and cross_kappa < 0.10`.
-3. **Recoverability test.** For gate-passing subjects only, filter-bank CSP and
-   Riemannian MDM are run against the baseline, and a paired permutation test
-   asks whether the gain is larger than chance. Significance is against the
-   candidate-set Bonferroni threshold, .05 divided by the number of gate-passing
-   subjects in that cohort.
+   against the cross-session score. A subject is flagged if
+   `cv_kappa > 0.20 and cross_kappa < 0.10`. Flagging is not yet a diagnosis.
+3. **Recoverability test.** For flagged subjects only, filter-bank CSP and
+   Riemannian MDM are each tested against their own null distribution from
+   permuted training labels. A subject is recovered (methodological failure) if a
+   decoder's cross-session kappa is above zero and its p-value is below 0.05
+   divided by the number of flagged subjects in that cohort.
+4. **Test-session check.** For flagged subjects that were not recovered, the
+   baseline is cross-validated within the test session alone. Kappa above 0.20
+   means the session is decodable and the failure is one of transfer; otherwise
+   the test session itself is not decodable.
+
+Flagged: 0 of 9 (2a), 1 of 12 (BNCI2015-001), 10 of 54 (Lee2019). Of these 11, four
+were recovered, six are transfer failures, and one has an undecodable test session.
 
 The screen alone cannot tell the categories apart. Where subjects fail, they tend
-to cluster on the index, and the index cannot say why. That is why steps 2 and 3
+to cluster on the index, and the index cannot say why. That is why steps 2 to 4
 exist, and the clustering is the argument rather than a defect to be tuned away.
 
 ## An honest caveat, up front
 
-The three steps are **not equally robust**. classDis barely moves under changes
+The steps are **not equally robust**. classDis barely moves under changes
 of reference, covariance estimator or artifact handling; it is close to
 affine-invariant, and the robustness scripts below measure how close. The
 recoverability test runs through CSP, which is not affine-invariant, so it
@@ -72,7 +80,10 @@ classDis has a second, sharper limitation, and one subject in `bnci2015_001`
 shows it: it measures distance between class means, while CSP optimises a
 variance ratio along spatial filters. Usually the two agree. That subject has the
 lowest within-class scatter in its cohort and an unremarkable index, yet decodes
-at kappa .86 within session and .05 across one.
+at kappa 0.86 within session and 0.05 across one.
+
+With chronologically blocked instead of shuffled folds, four of the six transfer
+failures keep their label (`notes/blocked_cv_check.py`).
 
 ## Running it
 
@@ -93,7 +104,7 @@ counts against the actual recording.
 ```bash
 python verify_refactor.py
 python run_phase.py --probe   --dataset bnci2015_001 --subjects 1
-python run_phase.py --phase 1 --dataset bnci2015_001    # then 2, 3, 3b, 3g, 3h
+python run_phase.py --phase 1 --dataset bnci2015_001    # then 2, 3, 3b, 3g, 3h, 3q
 ```
 
 Each phase writes a CSV that later phases and the figures read, so computation
@@ -107,6 +118,15 @@ happens once and plots redraw in seconds.
 | `3b` | paired permutation test on Δκ, FBCSP vs CSP (1000 permutations) |
 | `3g` | within-session CV vs cross-session evaluation (the transfer gate) |
 | `3h` | permutation test on MDM |
+| `3i` | MDM after recentering each session to the identity |
+| `3j` | recentered MDM, Riemannian Procrustes analysis and naive calibration, 10 labelled trials per class |
+| `3m` | calibration curve, up to 30 trials per class from the test session |
+| `3n`, `3o` | other separability and variability metrics against cross-session kappa |
+| `3p` | Shallow ConvNet and EEGNet baselines (needs `requirements-deep.txt`) |
+| `3q` | within-test-session CV (step 4) |
+
+`notes/merge_3p.py` and `notes/merge_R9_tables.py` turn these into the supplementary
+tables; `notes/label_order_check.py` tests whether class labels were grouped in runs.
 
 The four original 2a scripts are kept unchanged and still produce the submitted
 2a numbers directly: `phase1_baseline.py`, `phase2_separability.py`,
@@ -157,7 +177,7 @@ contains no data and its drawing script depends on a module kept private.
 │   │                     setting. These take hours to regenerate, so they are
 │   ├── bnci2015_001/     archived rather than recomputed
 │   └── lee2019_mi/
-└── figures/              PNG, PDF and TIFF output
+└── figures/              PNG and PDF output
     ├── elsevier/         the manuscript figures at their printed widths
     ├── bnci2015_001/
     └── lee2019_mi/
@@ -182,16 +202,16 @@ print(pd.read_csv("results/lee2019_mi/phase3g_within_session.csv"))  # any other
 
 Cohen's κ is exact for these datasets because the classes are perfectly balanced
 in every one of them, so κ = (accuracy − *c*) / (1 − *c*) with *c* the chance
-level: .25 for the four-class cohort, .5 for the two two-class cohorts. A
+level: 0.25 for the four-class cohort, 0.5 for the two two-class cohorts. A
 difference of Δκ therefore corresponds to Δκ × (1 − *c*) × *N* additional correct
 trials, with *N* the number of test trials: 288 for 2a, 200 for BNCI2015-001,
 100 for Lee2019.
 
 Permutation p-values are computed as (count + 1) / (permutations + 1), so with
-1000 permutations the smallest attainable value is .000999. That floor matters:
+1000 permutations the smallest attainable value is 0.000999. That floor matters:
 a Bonferroni correction over all 54 subjects of the largest cohort would demand
-.000926, which no test at this permutation count can reach. The correction used
-is over the gate-passing candidate set, and the manuscript says so.
+0.000926, which no test at this permutation count can reach. The correction used
+is over the flagged subjects, and the manuscript says so.
 
 ## Software
 
@@ -204,8 +224,8 @@ the environment was correct.
 
 If you use this code or the results in it, please cite the preprint:
 
-> Zhong, P. (2026). *Diagnosing Motor-Imagery BCI Failure: Separating
-> Methodological from Neural Decoding Failure*. Zenodo.
+> Zhong, P. L. (2026). *Diagnosing motor-imagery failure: a four-step
+> framework*. Zenodo.
 > https://doi.org/10.5281/zenodo.21538627
 
 That DOI is the preprint **concept DOI**, which always resolves to the latest

@@ -1,0 +1,8 @@
+# Extra packages for phase 3p (deep baselines) and phase 3n (Ivanov et al. metrics).
+# Install on top of requirements.txt; nothing else in the pipeline needs them.
+torch==2.11.0
+braindecode==1.4.0
+skorch==1.3.1
+
+# Phase 3n also needs MindScoPy, which is not on PyPI under this name. Commit used: 5f3e5aa
+#   git clone https://github.com/nivanov94/MindScoPy && pip install -e MindScoPy

@@ -87,8 +87,13 @@ def pdf_width_mm(path):
     return (v[2] - v[0]) / 72 * 25.4
 
 
+# R9 / BPEX: leading zeros are kept, as in the text (the JNM version stripped them).
 def nz(s):
-    return s.replace("0.", ".")
+    return s
+
+
+# cohort names as the manuscript writes them
+NAMES = {"bnci2014_001": "BCI IV 2a", "bnci2015_001": "BNCI2015-001", "lee2019_mi": "Lee2019"}
 
 
 # --------------------------------------------------------------------------
@@ -132,25 +137,25 @@ def figure2(out_dir):
 
         ax.set_xlim(*C.padded_limits(d["sep_ratio"].to_numpy()))
         ax.set_ylim(ylo, yhi + (yhi - ylo) * 0.26)
-        pstr = "p < .0001" if e["p"] < 1e-4 else nz(f"p = {e['p']:.4f}")
+        pstr = "p < 0.0001" if e["p"] < 1e-4 else nz(f"p = {e['p']:.4f}")
         txt = nz(f"r({e['n'] - 2}) = {e['r']:.2f}, {pstr}")
         txt += nz(f"\n95% CI [{e['lo']:.2f}, {e['hi']:.2f}]")
         if m.any():
             txt += f"\nfilled: {int(m.sum())} at chance (κ ≤ 0)"
         ax.text(.035, .97, txt, transform=ax.transAxes, va="top", fontsize=PT_SMALL)
-        lab = spec.label if len(spec.label) < 34 else spec.key
+        lab = NAMES.get(e["key"], spec.label)
         ax.set_title(f"{lab}\n{spec.n_classes}-class, {spec.n_channels} ch, n = {e['n']}",
                      fontsize=PT_SMALL, pad=4)
-        ax.set_xlabel("Separability index", fontsize=PT_BODY)
+        ax.set_xlabel("classDis", fontsize=PT_BODY)
         ax.text(-0.20 if i == 0 else -0.07, 1.16, "ABCDE"[i], transform=ax.transAxes,
                 fontsize=PT_PANEL, fontweight="bold")
         if i == 0:
-            ax.set_ylabel("Cohen's κ  (CSP+LDA, test session)", fontsize=PT_BODY)
+            ax.set_ylabel("Cohen's κ  (CSP-LDA, test session)", fontsize=PT_BODY)
         else:
             ax.tick_params(labelleft=False)
 
     axB = fig.add_axes([0.298, 0.105, 0.697, 0.315])
-    rows = [(f"{e['spec'].label}   n = {e['n']}", e["r"], e["lo"], e["hi"], False)
+    rows = [(f"{NAMES.get(e['key'], e['spec'].label)}   n = {e['n']}", e["r"], e["lo"], e["hi"], False)
             for e in entries]
     if pool:
         rows.append((f"Pooled (Fisher z)   n = {pool['n']}",
@@ -172,14 +177,14 @@ def figure2(out_dir):
                  fontweight="bold" if is_pool else "normal")
 
     axB.axvline(0.53, color="0.45", linewidth=0.7, linestyle=":", zorder=1)
-    axB.text(0.51, ys.max() + 0.50, "Blankertz et al. (2010)  r = .53",
+    axB.text(0.51, ys.max() + 0.50, "Blankertz et al. (2010)  r = 0.53",
              ha="right", va="bottom", fontsize=PT_SMALL, color="0.25")
     axB.set_yticks(ys)
     axB.set_yticklabels([r[0] for r in rows], fontsize=PT_SMALL)
     axB.set_xlim(0.0, 1.45)
     axB.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     axB.set_ylim(-0.6, ys.max() + 1.00)
-    axB.set_xlabel("Pearson r (separability index vs κ), 95% CI", fontsize=PT_BODY)
+    axB.set_xlabel("Pearson r (classDis vs κ), 95% CI", fontsize=PT_BODY)
     axB.spines["left"].set_visible(False)
     axB.spines["bottom"].set_bounds(0.0, 1.0)
     axB.tick_params(axis="y", length=0)
@@ -212,7 +217,7 @@ def figure3(out_dir):
         print(f"    NOTE: the three lowest 2a baseline performers are now {sorted(low)}, "
               f"not [2, 5, 6]. The Figure 3 caption names them -- update it.")
 
-    cols = [("kappa_csp", "CSP+LDA", "white"),
+    cols = [("kappa_csp", "CSP-LDA", "white"),
             ("kappa_fbcsp", "FBCSP", "0.55"),
             ("kappa_mdm", "MDM", "0.20")]
     x = np.arange(len(d))
@@ -264,7 +269,7 @@ def figure4(out_dir):
         ax.axvline(obs, color="black", linewidth=1.1, zorder=3)
         if obs > null.max():
             outside.append(s)
-        ptxt = "p < .001" if pv <= 1 / (len(null) + 1) else nz(f"p = {pv:.3f}")
+        ptxt = "p < 0.001" if pv <= 1 / (len(null) + 1) else nz(f"p = {pv:.3f}")
         ax.set_title(f"S{s}   {ptxt}", fontsize=PT_SMALL, pad=3)
         ax.set_yticks([])
         ax.tick_params(labelsize=PT_SMALL)
@@ -285,16 +290,53 @@ def figure4(out_dir):
     print(f"    checked: observed Δκ exceeds every null value for {outside} only")
 
 
+def figure_s1(out_dir):
+    """Supplementary Figure S1: the 54 Lee2019 delta-kappa nulls, drawn as two separate
+    page-sized figures (S1-S28, S29-S54). It used to be one tall image cut in two, which
+    left a row of panel titles on the wrong page and split the axis label."""
+    spec = bci_datasets.get("lee2019_mi")
+    perm = pd.read_csv(Path(spec.out_dir) / "phase3b_permutation.csv").set_index("subject")
+    subs = sorted(perm.index)
+    nulls = {s: np.load(Path(spec.nulls_dir) / f"perm_null_delta_S{s}.npy") for s in subs}
+    lo = min(min(v.min() for v in nulls.values()), perm["delta"].min()) - 0.05
+    hi = max(max(v.max() for v in nulls.values()), perm["delta"].max()) + 0.05
+    for part, group in enumerate((subs[:28], subs[28:]), 1):
+        fig, axes = plt.subplots(7, 4, figsize=(165 * MM, 200 * MM))
+        fig.subplots_adjust(left=0.06, right=0.985, top=0.975, bottom=0.06,
+                            hspace=0.55, wspace=0.12)
+        for i, ax in enumerate(axes.ravel()):
+            if i >= len(group):
+                ax.set_visible(False)
+                continue
+            s = group[i]
+            pv = perm.loc[s, "p_delta"]
+            ax.hist(nulls[s], bins=28, facecolor="0.80", edgecolor="black", linewidth=0.3)
+            ax.axvline(perm.loc[s, "delta"], color="black", linewidth=1.1)
+            ptxt = "p < 0.001" if pv < 0.001 else f"p = {pv:.3f}"
+            ax.set_title(f"S{s}   {ptxt}", fontsize=PT_SMALL, pad=3)
+            ax.set_xlim(lo, hi)
+            ax.set_yticks([])
+            ax.spines["left"].set_visible(False)
+            if i + 4 >= len(group):
+                ax.set_xlabel("Δκ under permuted labels", fontsize=PT_SMALL)
+            else:
+                ax.tick_params(labelbottom=False)
+        fig.text(0.015, 0.52, "Permutation count (1000 per subject)", rotation=90,
+                 va="center", fontsize=PT_BODY)
+        save_exact(fig, f"figureS1_part{part}", out_dir, 165)
+        plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default="figures/elsevier")
-    ap.add_argument("--only", nargs="*", type=int, choices=[2, 3, 4])
+    ap.add_argument("--only", nargs="*", type=int, choices=[1, 2, 3, 4], help="1 = Supplementary Figure S1")
     args = ap.parse_args()
     style()
-    want = args.only or [2, 3, 4]
+    want = args.only or [1, 2, 3, 4]
     for n in want:
         print(f"figure {n}:")
-        {2: figure2, 3: figure3, 4: figure4}[n](args.out_dir)
+        {1: figure_s1, 2: figure2, 3: figure3, 4: figure4}[n](args.out_dir)
 
 
 if __name__ == "__main__":

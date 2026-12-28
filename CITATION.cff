@@ -1,18 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this software or the results in it, please cite the preprint."
 type: software
-title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure (analysis code and derived results)"
+title: "Diagnosing motor-imagery failure: a four-step framework (analysis code and derived results)"
 authors:
   - family-names: "Zhong"
-    given-names: "Peilin"
+    given-names: "Peilin Larry"
     orcid: "https://orcid.org/0009-0006-5542-8057"
     affiliation: "Shady Side Academy, Pittsburgh, PA, USA"
-version: "2.0.0"
-date-released: 2026-08-02
+version: "4.0.0"
+date-released: 2026-12-28
 license: MIT
 repository-code: "https://github.com/Larryzpl123/mi-bci-failure-diagnosis"
 doi: 10.5281/zenodo.21537476
-abstract: "Code and derived results for a three-step diagnostic framework that separates methodological, transfer and neural decoding failure in motor-imagery brain-computer interfaces, evaluated on three public cohorts: BCI Competition IV Dataset 2a, BNCI2015-001 and Lee2019. Step one is a classifier-free Riemannian separability index computed on the training session; step two compares within-session against cross-session decoding, so that a failure to transfer is not mistaken for an absence of signal; step three is a paired permutation test on the gain of filter-bank CSP and of Riemannian MDM over a CSP+LDA baseline. No analysis hyperparameter differs between cohorts. The repository contains the full analysis pipeline, per-subject result tables, and figure-generation scripts."
+abstract: "Code and derived results for a four-step framework that diagnoses decoding failure in motor-imagery brain-computer interfaces, evaluated on three public cohorts: BCI Competition IV Dataset 2a, BNCI2015-001 and Lee2019. Step one is a classifier-free Riemannian separability index (classDis) computed on the training session; step two is a transfer gate that compares within-session with cross-session CSP+LDA decoding; step three tests whether filter-bank CSP or Riemannian MDM recovers a flagged subject, each against its own permuted-training-label null; step four checks whether the test session is decodable on its own, separating a failure to transfer from an undecodable test session. No analysis hyperparameter differs between cohorts. The repository contains the full analysis pipeline, per-subject result tables, robustness checks and figure-generation scripts."
 keywords:
   - "computational neuroscience"
   - "eeg"
@@ -23,10 +23,10 @@ keywords:
   - "reproducibility"
 preferred-citation:
   type: article
-  title: "Diagnosing Motor-Imagery BCI Failure: Separating Methodological from Neural Decoding Failure"
+  title: "Diagnosing motor-imagery failure: a four-step framework"
   authors:
     - family-names: "Zhong"
-      given-names: "Peilin"
+      given-names: "Peilin Larry"
       orcid: "https://orcid.org/0009-0006-5542-8057"
       affiliation: "Shady Side Academy, Pittsburgh, PA, USA"
   year: 2026
