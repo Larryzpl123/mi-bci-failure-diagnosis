@@ -7,8 +7,8 @@ authors:
     given-names: "Peilin Larry"
     orcid: "https://orcid.org/0009-0006-5542-8057"
     affiliation: "Shady Side Academy, Pittsburgh, PA, USA"
-version: "4.0.0"
-date-released: 2026-12-28
+version: "4.1.0"
+date-released: 2026-12-29
 license: MIT
 repository-code: "https://github.com/Larryzpl123/mi-bci-failure-diagnosis"
 doi: 10.5281/zenodo.21537476

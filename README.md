@@ -12,11 +12,12 @@ possible and the study separates them:
   within a session, and it does not survive to another recording day;
 - **test session not decodable**: the subject fails across sessions, and the test
   session cannot be decoded on its own by the baseline either;
-- **neural** failure: no decoder tried here recovers usable control from that
-  recording.
+- **neural** failure: the recorded signal itself lacks sufficient discriminative
+  information.
 
-The last category is defined, not established by a null result. A failure label
-describes a recording and a pipeline. It is never a claim about the person.
+The last category is defined but never assigned: failure to recover with a finite
+set of decoders does not establish it. A failure label describes a recording and a
+pipeline. It is never a claim about the person.
 
 ## Datasets
 
@@ -84,6 +85,11 @@ at kappa 0.86 within session and 0.05 across one.
 
 With chronologically blocked instead of shuffled folds, four of the six transfer
 failures keep their label (`notes/blocked_cv_check.py`).
+
+For all 11 flagged subjects the baseline assigns at least 89% of test trials to one
+class. `notes/confusion_check.py` prints the counts and the AUC of the LDA score,
+which does not depend on where the decision threshold sits. This check is post hoc and
+descriptive; it changes no classification.
 
 ## Running it
 

@@ -1,0 +1,2 @@
+subject,n_test,pred_class1,pred_class2,majority_share,cross_kappa_csp,auc
+11,200,195,5,0.975,0.050000000000000044,0.6224999999999999
